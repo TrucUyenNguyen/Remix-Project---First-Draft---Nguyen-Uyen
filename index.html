@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On The Way to Find Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ribeye&family=Sniglet&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* VOICE: a gentle picture book, read one page at a time.
+   IDEA: the Canva storybook spreads, rebuilt as scroll pages.
+   PICTURE: each page's pastel block with its cream text box cut into it.
+   COLOUR and TYPE: cream #fff9eb ground, one pastel per page; Ribeye titles and numbers, Sniglet body.
+   LAYOUT: 16:9 pages on wide screens; stacked block + box on phones. */
+
+/* Animation timing: block, then white box, then text. Change --gap to adjust the delay. */
+:root{
+  color-scheme:light;
+  --bg:#fff9eb; --ink:#161412;
+  --gap:.2s; --dur:.9s; --rise:70px;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.6 Sniglet,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+p{margin:0}
+
+/* ---------- reveal animation ---------- */
+.js .blk,.js .box,.js .txt{opacity:0;transform:translateY(var(--rise))}
+.js .in .blk,.js .in .box,.js .in .txt{
+  opacity:1;transform:none;
+  transition:opacity var(--dur) ease-out,transform var(--dur) cubic-bezier(.2,.75,.25,1);
+}
+.js .in .box{transition-delay:var(--gap)}
+.js .in .txt{transition-delay:calc(var(--gap) * 2)}
+@media (prefers-reduced-motion:reduce){:root{--rise:0px}}
+
+/* ---------- shared pieces ---------- */
+.pg{position:relative;padding:28px 16px 56px}
+.stage{position:relative;display:flow-root;max-width:680px;margin:0 auto}
+.blk{position:absolute;inset:0;border-radius:28px;background:var(--c)}
+.box{position:relative;z-index:1;background:var(--bg);border-radius:24px;padding:22px 22px 26px}
+.txt{position:relative;z-index:2}
+.txt p{text-indent:min(var(--ind,1.3em),1.8em)}
+.txt p.flush{text-indent:0}
+.dc{font-family:Ribeye,Georgia,serif;font-size:2.06em;line-height:0;margin-right:.03em}
+.center{text-align:center}
+.center p{text-indent:0}
+.shout{text-align:center;font-size:1.36em;letter-spacing:.02em;margin-top:.75em!important}
+.num{position:absolute;top:100%;right:6px;margin-top:10px;font-family:Ribeye,Georgia,serif;font-size:22px;line-height:1}
+.n-bl{right:auto;left:6px}
+.cols{display:grid;gap:0}
+
+/* mobile: where the white box sits on the color block */
+.L-tr .box{margin:0 0 96px 30px}
+.L-tl .box{margin:0 30px 96px 0}
+.L-br .box{margin:120px 0 0 30px}
+.L-b  .box{margin:150px 0 0}
+.L-t  .box{margin:0 0 120px}
+.L-t2 .top{margin:0 0 84px}
+.L-t2 .cloud{margin:0 0 0 30px;border-radius:0 0 24px 24px}
+
+/* cloud */
+.cshape{display:none}
+.bumps{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:54px;fill:var(--bg)}
+
+/* cover */
+.cover .stage{display:flex;flex-direction:column;align-items:center;gap:30px;padding:56px 20px 64px}
+.pill{display:inline-flex;align-items:center;justify-content:center;padding:10px 24px;border-radius:999px;font-size:18px;line-height:1.2;text-align:center}
+.title{margin:0;font:400 clamp(38px,11vw,64px)/1.25 Ribeye,Georgia,serif;text-align:center;text-wrap:balance}
+.cue{position:absolute;top:100%;left:0;right:0;margin-top:16px;text-align:center;font-size:14px;opacity:.7}
+.cue svg{display:block;margin:4px auto 0;width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- wide screens: the 16:9 Canva layout ---------- */
+@media (min-width:960px) and (min-height:540px){
+  html{scroll-snap-type:y proximity}
+  .pg{min-height:100svh;display:grid;place-items:center;padding:20px 0;scroll-snap-align:center}
+  .stage{
+    width:min(94vw,calc((100svh - 40px) * 16 / 9));max-width:none;aspect-ratio:16/9;margin:0;
+    container-type:inline-size;--k:calc(100cqw / 1440);line-height:1.571;
+  }
+  .blk{
+    inset:auto;left:calc(var(--x,81) * var(--k));top:calc(var(--y,81) * var(--k));
+    width:calc(var(--w,1277) * var(--k));height:calc(var(--h,628) * var(--k));
+    border-radius:calc(40 * var(--k));
+  }
+  .box,.L-tr .box,.L-tl .box,.L-br .box,.L-b .box,.L-t .box,.L-t2 .top,.L-t2 .cloud{
+    position:absolute;margin:0;
+    left:calc(var(--x) * var(--k));top:calc(var(--y) * var(--k));
+    width:calc(var(--w) * var(--k));min-height:calc(var(--h) * var(--k));
+    padding:calc(var(--pt,20) * var(--k)) calc(var(--pr,40) * var(--k)) calc(var(--pb,20) * var(--k)) calc(var(--pl,40) * var(--k));
+    border-radius:calc(36 * var(--k));font-size:calc(20.62 * var(--k));
+  }
+  .box.bot{top:auto;bottom:calc(var(--b) * var(--k))}
+  .txt p{text-indent:var(--ind,1.3em)}
+  .just{text-align:justify}
+  .cols{grid-template-columns:var(--cols);column-gap:calc(var(--cg) * var(--k))}
+  .c2{padding-top:var(--c2top,0)}
+  .num{top:auto;margin:0;right:calc(66 * var(--k));bottom:calc(36 * var(--k));font-size:calc(46 * var(--k))}
+  .n-bl{right:auto;left:calc(42 * var(--k))}
+  .n-tr{bottom:auto;top:calc(30 * var(--k))}
+
+  .L-t2 .cloud{background:none;border-radius:0;height:calc(var(--h) * var(--k))}
+  .cshape{display:block;position:absolute;inset:0;width:100%;height:100%;fill:var(--bg)}
+  .bumps{display:none}
+
+  .cover .stage{display:block;padding:0}
+  .pill{position:absolute;padding:0;border-radius:999px;font-size:calc(35 * var(--k));height:calc(var(--h) * var(--k));min-height:0}
+  .title{position:absolute;left:0;right:0;top:calc(299 * var(--k));font-size:calc(75 * var(--k));line-height:1.44}
+  .cue{top:auto;bottom:calc(30 * var(--k));margin:0;font-size:max(13px,calc(17 * var(--k)))}
+}
+</style>
+</head>
+<body>
+<main>
+
+<section class="pg cover" aria-label="Cover">
+  <div class="stage">
+    <div class="blk" style="--c:#c7e5ed"></div>
+    <div class="box pill" style="--x:536;--y:127;--w:368;--h:79"><span class="txt">Remix Essay Project</span></div>
+    <h1 class="txt title">On The Way to<br>Find Home</h1>
+    <div class="box pill" style="--x:613;--y:572;--w:248;--h:80"><span class="txt">Uyen Nguyen</span></div>
+    <p class="txt cue">Scroll to read<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></p>
+  </div>
+</section>
+
+<section class="pg L-tr" aria-label="Page 2">
+  <div class="stage">
+    <div class="blk" style="--c:#a4f0eb"></div>
+    <div class="box" style="--x:672;--y:81;--w:699;--h:521;--pt:14;--pr:53;--pb:20;--pl:48">
+      <div class="txt just">
+        <p><span class="dc">F</span>ar, far away, deep in the sea, there was an underwater kingdom, home to many droplet spirits. In the center of the kingdom was a grand library, where all the memories of water were kept.</p>
+        <p>Every droplet carried a little recording bubble. Whenever it saw something worth remembering, it recorded it and let the bubble float back to the grand library. Every droplet saw recording as its life mission.</p>
+        <p>Among the droplets was a small droplet named Fae. For a long, long time, Fae wandered through rivers and seas with the other droplets, going wherever the flow took it.</p>
+        <p>One day, Fae grew tired of wandering. It wanted to settle down and find a house of its own. So little Fae set off on its last journey:</p>
+        <p class="shout flush">“TO FIND A HOME!”</p>
+      </div>
+    </div>
+    <span class="num txt">02</span>
+  </div>
+</section>
+
+<section class="pg L-tl" aria-label="Page 3">
+  <div class="stage">
+    <div class="blk" style="--c:#f8f4b8"></div>
+    <div class="box" style="--x:81;--y:81;--w:728;--h:488;--pt:50;--pr:72;--pb:20;--pl:64">
+      <div class="txt">
+        <p><span class="dc">F</span>ae swam to the grand library and looked through the memory bubbles. Among all the colorful bubbles was a shiny, ancient one, full of cup houses. With a touch of its tiny fin, the little droplet was pulled inside, all the way to ancient Rome!</p>
+        <p>Fae was amazed. The cup houses were made of silver, glass, and beautifully painted pottery. Everywhere it swam, droplets were busy decorating their houses.</p>
+        <p>Fae scribbled in its memory bubble. One droplet said, "Our ancestors left us a big inheritance!" Another said, "I want to show it to the world through my house!"</p>
+        <p>Maybe if I lived in a silver house, Fae thought, everyone would know I’m important.</p>
+      </div>
+    </div>
+    <span class="num txt">03</span>
+  </div>
+</section>
+
+<section class="pg L-br" aria-label="Page 4">
+  <div class="stage">
+    <div class="blk" style="--c:#fdcda9"></div>
+    <div class="box bot" style="--x:607;--w:751;--h:400;--b:77;--pt:36;--pr:0;--pb:20;--pl:24">
+      <div class="txt center">
+        <p><span class="dc">B</span>ut a few strokes later, the fancy houses were gone.</p>
+        <p>Now the houses were made of clay, bronze, and wood.</p>
+        <p>"Why aren't these houses painted too?" Fae wondered out loud.</p>
+        <p>An old droplet spoke up. "Little one, don't you know? Only a few droplets live in fancy houses. Life is hard. We do a lot of heavy work to afford our houses. To us, a house is just a shelter. What makes us happy is our family."</p>
+        <p>Fae wondered, "Does a house show who you are, or just what you have?"</p>
+        <p>It finished recording the words of the ancient droplets and released the bubble into the flow, back to the grand library. The little droplet wasn't sure a silver house would really feel like home. So it jumped out of the ancient bubble.</p>
+      </div>
+    </div>
+    <span class="num txt n-bl">04</span>
+  </div>
+</section>
+
+<section class="pg L-b" aria-label="Page 5">
+  <div class="stage">
+    <div class="blk" style="--c:#aebce5"></div>
+    <div class="box bot" style="--x:80;--w:1293;--h:300;--b:71;--pt:26;--pr:18;--pb:10;--pl:0">
+      <div class="txt cols" style="--cols:570fr 680fr;--cg:25">
+        <div>
+          <p><span class="dc">T</span>his time, Fae swam to the 1970s section, where portable houses were popular. It touched a white bubble and was pulled right in.</p>
+          <p>"Ow!"</p>
+          <p>It squeaked as a plastic house bonked it on the head.</p>
+          <p>Rubbing its tiny head, the little droplet looked around. Plastic houses were floating all over the ocean. Droplets were jumping from house to house, leaving their old ones behind.</p>
+        </div>
+        <div class="c2">
+          <p>"How can they swap houses so easily?" Fae frowned. "Even the rich droplets and the common droplets in ancient Rome couldn't do that!"</p>
+          <p>It swam on and drifted past a fast-house shop. There, a house cost only three seashells! The houses were so cheap that droplets moved in, used them once, and threw them away.</p>
+          <p>The thrown-away houses piled up in the ocean. They bumped into the sea creatures, trapped tiny droplets, and left scars all over the sea.</p>
+          <p>Little Fae did not like it one bit.</p>
+        </div>
+      </div>
+    </div>
+    <span class="num txt n-tr">05</span>
+  </div>
+</section>
+
+<section class="pg L-tr" aria-label="Page 6">
+  <div class="stage">
+    <div class="blk" style="--c:#c6f9bd"></div>
+    <div class="box" style="--x:643;--y:81;--w:742;--h:324;--pt:30;--pr:4;--pb:20;--pl:40">
+      <div class="txt">
+        <p><span class="dc">L</span>uckily, Fae wasn't the only one who cared. Many green droplets fought to protect the ocean. They waved big banners:</p>
+        <p style="--ind:1.6em">"Keep our sea clean!"</p>
+        <p style="--ind:1.6em">"One house, many trips!"</p>
+        <p style="--ind:1.6em">"I'm the kind of droplet who cares about the ocean!"</p>
+        <p>Soon, droplets stopped using one-time plastic houses. They found better materials to build houses they could use again and again.</p>
+        <p style="--ind:1.6em">Little Fae recorded everything it saw, and swam on to the next bubble.</p>
+      </div>
+    </div>
+    <span class="num txt">06</span>
+  </div>
+</section>
+
+<section class="pg L-tl" aria-label="Page 7">
+  <div class="stage">
+    <div class="blk" style="--c:#9ece8a"></div>
+    <div class="box" style="--x:81;--y:81;--w:684;--h:485;--pt:50;--pr:48;--pb:20;--pl:33">
+      <div class="txt" style="--ind:1.8em">
+        <p><span class="dc">F</span>ae jumped into the next bubble and entered a brand-new world. Now droplets could travel anywhere without worrying about running out of water. Refillable houses were everywhere. Droplets carried them to school, drove them to the gym, and cheered with them on sports fields. Many painted their school's name or their team's logo on their houses.</p>
+        <p>Little Fae swam up to a tough, chunky house that looked like it could never crack or bend.</p>
+        <p>"What kind of house is that?" Fae asked.</p>
+        <p>"A refillable one!" said a droplet with a tiny backpack strapped to its house. "It was made for hiking droplets like me. I can fill it up again and again, wherever I go."</p>
+      </div>
+    </div>
+    <span class="num txt">07</span>
+  </div>
+</section>
+
+<section class="pg L-t" aria-label="Page 8">
+  <div class="stage">
+    <div class="blk" style="--c:#9ece8a;--h:725"></div>
+    <div class="box" style="--x:50;--y:0;--w:1310;--h:494;--pt:76;--pr:5;--pb:20;--pl:18">
+      <div class="txt cols" style="--cols:637fr 607fr;--cg:43;--ind:1.9em;--c2top:1.571em">
+        <div>
+          <p>"Can I come with you?"</p>
+          <p>"Hop in!"</p>
+          <p>So Fae hitched a ride. Up the mountains they went, then down the rivers, through forests and over waterfalls. At every mountaintop, the hiking droplet stuck a new sticker on its house: a snowy peak, a pine tree, a rushing river. Soon, its whole house was covered in stickers.</p>
+          <p>At the end of the hike, the hiking droplet reached into its backpack and pulled out a brand-new house, still in its wrapper. It was small and plain.</p>
+          <p>"I always carry a spare for new hiking friends," it said. "It's yours."</p>
+          <p>Fae thanked it, but it didn't move in yet. It's nice, Fae thought. But maybe there's a prettier house out there.</p>
+        </div>
+        <div class="c2">
+          <p>Before they said goodbye, the hiking droplet peeled off a little mountain sticker and handed it to Fae. "Keep this for your future house. You climbed that one too."</p>
+          <p>The little one scribbled in its memory bubble: "These houses aren't just shelters anymore. They show what droplets care about, where they've been, and who they belong with."</p>
+          <p>"Maybe a house can show who you are," Fae thought.</p>
+          <p>It released the bubble into the flow, back to the grand library. Then it jumped out of the bubble, excited to see what houses would look like next.</p>
+        </div>
+      </div>
+    </div>
+    <span class="num txt n-tr">08</span>
+  </div>
+</section>
+
+<section class="pg L-br" aria-label="Page 9">
+  <div class="stage">
+    <div class="blk" style="--c:linear-gradient(137deg,#c6f9bf 18%,#f8f4b8 48%,#ffddd8 76%)"></div>
+    <div class="box bot" style="--x:670;--w:688;--h:420;--b:75;--pt:41;--pr:24;--pb:20;--pl:63">
+      <div class="txt" style="--ind:1.8em">
+        <p><span class="dc">F</span>ae couldn't wait to see the newest houses. It picked the most colorful bubble of all and jumped in.</p>
+        <p>Everywhere, there were pink houses, mint houses, and blue houses, all covered in beautiful designs.</p>
+        <p>"Hello?" it called, knocking on the first door.</p>
+        <p>No answer. It knocked on the next one, and the next. No one answered. There was no droplet inside.</p>
+        <p>Then Fae noticed something. Every house had the same name tag. "Bit," it read out loud.</p>
+        <p>Taking out its little recording bubble, Fae went to find the owner and ask why it had so many houses.</p>
+      </div>
+    </div>
+    <span class="num txt n-bl">09</span>
+  </div>
+</section>
+
+<section class="pg L-t2" aria-label="Page 10">
+  <div class="stage">
+    <div class="blk" style="--c:linear-gradient(80deg,#ffddd8 6%,#f8f4b8 46%,#c6f9bf 88%)"></div>
+    <div class="box top" style="--x:81;--y:0;--w:1277;--h:374;--pt:76;--pr:3;--pb:20;--pl:40">
+      <div class="txt cols" style="--cols:593fr 596fr;--cg:45;--ind:1.8em">
+        <div>
+          <p>Bit was happy to show Fae around. Fae's eyes spun as Bit proudly gave it a tour of the whole collection.</p>
+          <p>"This one is for my yoga outfit. That one is for when I feel joyful. And that one matches my new fish-car!"</p>
+          <p>"Oh, look at this!" Bit pointed to its favorite, a special house made with Starfish. "There were only a few, so everyone rushed to get one. Some droplets sold theirs for hundreds of seashells!"</p>
+        </div>
+        <div>
+          <p>Behind the street was a big pile of old houses. "What about those S'well houses and Hydro Flask houses?" Fae asked. "There are even some Stanley houses!"</p>
+          <p>"Those are out of style now," Bit said with a shrug. "Next, I'm getting an Owala! Oh, do you want a pink one? I have plenty!"</p>
+          <p>Fae almost said yes. Then it looked at the pile of thrown-away houses for a long time. It rubbed its tiny head, right where the plastic house had bonked it in the 1970s.</p>
+        </div>
+      </div>
+    </div>
+    <div class="box cloud" style="--x:660;--y:400;--w:730;--h:370;--pt:101;--pr:75;--pb:0;--pl:145">
+      <svg class="cshape" viewBox="0 0 730 370" preserveAspectRatio="none" aria-hidden="true"><path d="M10 370V215C10 170 40 140 70 140C100 140 120 150 125 160C120 20 250 5 305 5C390 5 470 20 485 70C500 45 530 58 560 58C650 58 720 90 720 140V370Z"/></svg>
+      <svg class="bumps" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C0 35 15 25 35 25C50 25 58 32 60 36C62 10 90 0 130 0C170 0 195 12 200 26C205 18 220 14 235 14C270 14 300 30 300 60Z"/></svg>
+      <div class="txt center">
+        <p>Refillable houses were made so droplets would stop throwing their houses away. One house could replace thousands of plastic ones. But when one droplet owned ten…</p>
+        <p>"No, thank you," said Fae.</p>
+        <p>It scribbled in a memory bubble: "These houses are just pretty litter." Then it let the bubble float back to the grand library.</p>
+      </div>
+    </div>
+    <span class="num txt n-bl">10</span>
+  </div>
+</section>
+
+<section class="pg L-t" aria-label="Page 11">
+  <div class="stage">
+    <div class="blk" style="--c:#fccdd6"></div>
+    <div class="box" style="--x:81;--y:0;--w:1290;--h:455;--pt:76;--pr:0;--pb:20;--pl:30">
+      <div class="txt" style="--ind:3.3em">
+        <p style="--ind:2.4em"><span class="dc">B</span>ack in the grand library, Fae laid out all its bubbles in a row. Silver houses. Plastic houses. Refillable houses. Pink houses.</p>
+        <p>The houses changed, but the wish inside them did not. Every droplet wanted to be someone unique, someone special, someone important. Some even wanted to be all of them, so they changed houses every day.</p>
+        <p>But many of them only looked that way.</p>
+        <p>Fae looked at its little house. It had a few scratches now, from all the places Fae had carried it. It had been with Fae the whole time.</p>
+        <p>It took out the mountain sticker from the hiking droplet and pressed it onto the side. It was a real sticker, from a mountain Fae had really climbed. It filled the house with water and moved in. After a long, long journey, little Fae was finally home.</p>
+        <p>Then it recorded one last bubble: "A house only shows who you are when you really live in it."</p>
+        <p>It wasn't the fanciest house in the world.</p>
+        <p>But it was full.</p>
+      </div>
+    </div>
+    <span class="num txt">11</span>
+  </div>
+</section>
+
+</main>
+<script>
+{
+  const pages = [...document.querySelectorAll('.pg')];
+  if (!('IntersectionObserver' in window)) {
+    pages.forEach(p => p.classList.add('in'));
+  } else {
+    // Play a page's animation once it is about a quarter of the way up the screen.
+    const showObs = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) e.target.classList.add('in');
+    }, { rootMargin: '0px 0px -22% 0px', threshold: 0 });
+    // When a page drops fully out of view below (reader scrolled back up), reset it so it plays again on the way down.
+    const resetObs = new IntersectionObserver(entries => {
+      for (const e of entries) if (!e.isIntersecting && e.boundingClientRect.top > 0) e.target.classList.remove('in');
+    }, { threshold: 0 });
+    pages.forEach(p => { showObs.observe(p); resetObs.observe(p); });
+  }
+}
+</script>
+</body>
+</html>
